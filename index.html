@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b4e">
+<title>Recensement Fankonon V2</title>
+<meta name="claude:search" content="Application de recensement de village : gestion des habitants, familles, districts, villages et professions, avec statistiques, export CSV et sauvegarde JSON. Ressemble à un registre de population ou un outil de recensement communautaire.">
+<style>
+:root{--navy:#102b4e;--navy2:#183e69;--blue:#24588d;--pale:#eef4fa;--line:#dce5ef;--ink:#17283b;--muted:#66788c;--white:#fff;--green:#16794b;--red:#b42318;--amber:#9a6700;--shadow:0 8px 26px rgba(16,43,78,.08)}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:var(--navy);color:#fff;padding:22px 15px;display:flex;flex-direction:column;gap:20px}.brand{display:flex;gap:11px;align-items:center;padding:0 8px 18px;border-bottom:1px solid #ffffff25}.brand-mark{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:21px;font-weight:900}.brand h1{font-size:16px;margin:0}.brand small{color:#c6d6e8}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#d9e5f2;text-align:left;padding:11px 12px;border-radius:9px;display:flex;gap:12px;align-items:center}.nav button:hover,.nav button.active{background:#ffffff1c;color:#fff}.nav .ico{width:20px;text-align:center;font-size:17px}.side-note{margin-top:auto;color:#b9cadd;font-size:12px;padding:12px}
+main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}.topbar h2{margin:0;color:var(--navy);font-size:20px}.topbar small{color:var(--muted)}.content{padding:24px;max-width:1500px;margin:auto}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.page-head h3{margin:0;color:var(--navy);font-size:21px}.page-head p{margin:4px 0 0;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.stat{padding:17px}.stat .label{color:var(--muted);font-size:12px}.stat .num{font-size:29px;font-weight:800;color:var(--navy);margin-top:5px}.stat .sub{font-size:12px;color:var(--muted);margin-top:3px}.panel{padding:18px;margin-bottom:16px}.panel h4{margin:0 0 14px;color:var(--navy);font-size:16px}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.district-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.district-card{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:12px}.district-card b{display:block;color:var(--navy);margin-bottom:4px}.district-card span{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar input,.toolbar select{max-width:240px}.field{display:grid;gap:5px;margin-bottom:12px}.field label{font-size:12px;font-weight:700;color:#41566d}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid #cbd7e4;border-radius:8px;padding:10px 11px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #24588d18}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid .full{grid-column:1/-1}.btn{border:1px solid transparent;border-radius:8px;padding:9px 13px;font-weight:650;display:inline-flex;align-items:center;gap:7px;justify-content:center}.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy2)}.btn-light{background:#fff;border-color:var(--line);color:var(--navy)}.btn-danger{background:#fff1f0;color:var(--red);border-color:#ffd2ce}.btn-success{background:#eaf7ef;color:var(--green);border-color:#c8ead5}.btn-sm{padding:6px 9px;font-size:12px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;min-width:680px;background:#fff}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #edf1f5;vertical-align:middle}th{background:#f5f8fc;color:#52667d;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}td{font-size:13px}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.pill{display:inline-block;border-radius:30px;padding:3px 8px;background:#edf3fa;color:#31577f;font-size:11px;font-weight:700}.pill.green{background:#e8f6ed;color:#16794b}.pill.orange{background:#fff4db;color:#936200}.actions{display:flex;gap:5px;flex-wrap:wrap}.empty{text-align:center;padding:28px;color:var(--muted)}.notice{padding:12px 14px;border-radius:9px;background:#fff8e6;border:1px solid #f3dfaa;color:#795800;margin-bottom:14px}.success-note{padding:10px 12px;background:#eaf7ef;color:#176b42;border-radius:8px;margin-bottom:12px}.hidden{display:none!important}.modal-backdrop{position:fixed;inset:0;background:#07172acc;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modal-backdrop.show{display:flex}.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:15px;box-shadow:0 20px 70px #0004;padding:22px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h3{margin:0;color:var(--navy)}.x{border:0;background:#edf2f7;border-radius:8px;width:34px;height:34px;font-size:20px}.footer-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.bar-row{display:grid;grid-template-columns:125px 1fr 45px;gap:10px;align-items:center;margin:10px 0}.bar{height:10px;background:#edf1f5;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#24588d;border-radius:20px}.mobile-menu{display:none}
+@media(max-width:950px){.app{grid-template-columns:210px 1fr}.cards{grid-template-columns:repeat(2,1fr)}.district-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.app{display:block}.sidebar{position:fixed;left:-270px;top:0;bottom:0;width:250px;z-index:15;transition:left .2s}.sidebar.open{left:0}.mobile-menu{display:inline-flex}.topbar{padding:13px 15px}.content{padding:15px}.grid-2{grid-template-columns:1fr}.cards{gap:9px}.stat{padding:13px}.stat .num{font-size:24px}.page-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.district-grid{grid-template-columns:1fr 1fr}}
+@media print{.sidebar,.topbar,.no-print,.actions{display:none!important}.app{display:block}.content{padding:0;max-width:none}.page{display:none!important}.page.active{display:block!important}.panel,.stat{box-shadow:none}.table-wrap{overflow:visible}table{min-width:0}th,td{font-size:10px;padding:6px}}
+
+#loginScreen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9000}
+.login-card{background:#fff;border-radius:16px;padding:26px;width:min(400px,100%);box-shadow:0 20px 70px #0006}
+.login-card h2{margin:0 0 4px;color:var(--navy);text-align:center;font-size:20px}
+.login-card>p{text-align:center;margin:0 0 18px}
+.login-card .brand-mark{background:var(--navy);color:#fff;margin:0 auto 12px}
+.login-err{color:var(--red);font-size:13px;min-height:18px;margin-bottom:10px}
+body:not(.role-admin) .admin-only{display:none!important}
+body:not(.role-admin) .btn-danger.btn-sm{display:none!important}
+body.role-lecture [onclick*="openPerson("],body.role-lecture [onclick*="openFamily("],body.role-lecture [onclick*="openVillage("],body.role-lecture [onclick*="addProfession("],body.role-lecture [onclick*="renameProfession("],body.role-lecture [onclick*="editPerson("],body.role-lecture [onclick*="editFamily("]{display:none!important}
+@media print{#loginScreen{display:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">F</div><div><h1>RECENSEMENT</h1><small>SOUS-PRÉFECTURE DE FANKONON</small></div></div>
+ <nav class="nav" id="nav">
+  <button class="active" data-page="dashboard"><span class="ico">▦</span>Tableau de bord</button>
+  <button data-page="habitants"><span class="ico">♙</span>Habitants</button>
+  <button data-page="familles"><span class="ico">⌂</span>Familles</button>
+  <button data-page="districts"><span class="ico">▤</span>Districts & villages</button>
+  <button data-page="professions"><span class="ico">⚒</span>Professions</button>
+  <button data-page="rapports"><span class="ico">▥</span>Statistiques & rapports</button>
+  <button data-page="sauvegarde"><span class="ico">⇧</span>Sauvegarde</button>
+ </nav>
+ <div class="side-note">Version 2.0 · Base partagée en ligne<br>Synchronisation entre tous les utilisateurs</div>
+</aside>
+<main>
+ <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn btn-light mobile-menu" id="menuBtn">☰</button><div><h2 id="pageTitle">Tableau de bord</h2><small>Gestion démographique locale</small></div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="pill green" id="netPill">● En ligne</span></div></header>
+ <div class="content">
+  <section class="page active" id="page-dashboard">
+   <div class="page-head"><div><h3>Vue d'ensemble</h3><p>Situation du recensement de la sous-préfecture de Fankonon.</p></div><button class="btn btn-primary no-print" onclick="showPage('habitants');openPerson()">＋ Enregistrer un habitant</button></div>
+   <div class="cards">
+    <div class="stat"><div class="label">Habitants recensés</div><div class="num" id="statPeople">0</div><div class="sub">Fiches individuelles</div></div>
+    <div class="stat"><div class="label">Familles enregistrées</div><div class="num" id="statFamilies">0</div><div class="sub">Ménages recensés</div></div>
+    <div class="stat"><div class="label">Villages enregistrés</div><div class="num" id="statVillages">0</div><div class="sub">Dans les 8 districts</div></div>
+    <div class="stat"><div class="label">Inscriptions à vérifier</div><div class="num" id="statPending">0</div><div class="sub">Demandes non validées</div></div>
+   </div>
+   <div class="grid-2">
+    <div class="panel"><h4>Répartition par sexe</h4><div id="genderStats" class="muted">Aucune donnée pour le moment.</div></div>
+    <div class="panel"><h4>Population par district</h4><div id="districtStats" class="muted">Aucune donnée pour le moment.</div></div>
+   </div>
+   <div class="panel"><h4>Districts de la sous-préfecture</h4><div class="district-grid" id="districtOverview"></div></div>
+   <div class="notice">Les données sont stockées dans une base en ligne partagée : tous les utilisateurs autorisés voient les mêmes informations. Effectuez néanmoins une sauvegarde régulière depuis le menu « Sauvegarde ».</div>
+  </section>
+
+  <section class="page" id="page-habitants">
+   <div class="page-head"><div><h3>Répertoire des habitants</h3><p>Créer, consulter, modifier et rechercher les fiches individuelles.</p></div><button class="btn btn-primary no-print" onclick="openPerson()">＋ Nouvel habitant</button></div>
+   <div class="panel">
+    <div class="toolbar no-print">
+     <input id="peopleSearch" placeholder="Rechercher nom, prénom, téléphone, ID…" oninput="renderPeople()" style="flex:1;min-width:190px">
+     <select id="filterDistrict" onchange="updateVillageFilter();renderPeople()"><option value="">Tous les districts</option></select>
+     <select id="filterVillage" onchange="renderPeople()"><option value="">Tous les villages</option></select>
+     <select id="filterFamily" onchange="renderPeople()"><option value="">Toutes les familles</option></select>
+     <select id="filterProfession" onchange="renderPeople()"><option value="">Toutes les professions</option></select>
+     <select id="filterSex" onchange="renderPeople()"><option value="">Tous les sexes</option><option>Masculin</option><option>Féminin</option></select>
+     <select id="filterStatus" onchange="renderPeople()"><option value="">Tous les statuts</option><option>Validé</option><option>En attente</option><option>À vérifier</option></select>
+     <button class="btn btn-light" onclick="clearFilters()">Réinitialiser</button>
+     <button class="btn btn-light" onclick="exportPeopleCSV()">Exporter CSV</button>
+    </div>
+    <div class="muted" id="peopleCount" style="margin-bottom:10px">0 habitant</div>
+    <div class="table-wrap"><table><thead><tr><th>Identifiant</th><th>Nom & prénom</th><th>Sexe / âge</th><th>District / village</th><th>Famille</th><th>Profession</th><th>Statut</th><th class="no-print">Actions</th></tr></thead><tbody id="peopleBody"></tbody></table></div>
+   </div>
+  </section>
+
+  <section class="page" id="page-familles">
+   <div class="page-head"><div><h3>Gestion des familles</h3><p>Chaque famille est rattachée à un village et possède un chef identifié.</p></div><button class="btn btn-primary no-print" onclick="openFamily()">＋ Nouvelle famille</button></div>
+   <div class="panel"><div class="toolbar no-print"><input id="familySearch" placeholder="Rechercher famille, chef, numéro…" oninput="renderFamilies()" style="flex:1"><select id="familyDistrict" onchange="renderFamilies()"><option value="">Tous les districts</option></select><select id="familyVillage" onchange="renderFamilies()"><option value="">Tous les villages</option></select></div>
+   <div class="table-wrap"><table><thead><tr><th>N° famille</th><th>Nom de famille</th><th>Chef de famille</th><th>District</th><th>Village</th><th>Membres</th><th class="no-print">Actions</th></tr></thead><tbody id="familyBody"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-districts">
+   <div class="page-head"><div><h3>Districts et villages</h3><p>Les huit districts sont préenregistrés. Ajoutez les villages dans leur district.</p></div><button class="btn btn-primary no-print" onclick="openVillage()">＋ Ajouter un village</button></div>
+   <div class="panel"><h4>Districts enregistrés</h4><div class="district-grid" id="districtList"></div></div>
+   <div class="panel"><h4>Répertoire des villages</h4><div class="toolbar no-print"><input id="villageSearch" placeholder="Rechercher un village…" oninput="renderVillages()" style="flex:1"><select id="villageDistrictFilter" onchange="renderVillages()"><option value="">Tous les districts</option></select></div>
+   <div class="table-wrap"><table><thead><tr><th>Village</th><th>District</th><th>Familles</th><th>Habitants</th><th class="no-print">Actions</th></tr></thead><tbody id="villageBody"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-professions">
+   <div class="page-head"><div><h3>Répertoire des professions</h3><p>Gérer les métiers et consulter les habitants par activité.</p></div><button class="btn btn-primary no-print" onclick="addProfession()">＋ Ajouter une profession</button></div>
+   <div class="panel"><div class="toolbar no-print"><input id="professionSearch" placeholder="Rechercher une profession…" oninput="renderProfessions()" style="flex:1"></div><div class="table-wrap"><table><thead><tr><th>Profession</th><th>Nombre d'habitants</th><th class="no-print">Actions</th></tr></thead><tbody id="professionBody"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-rapports">
+   <div class="page-head"><div><h3>Statistiques et rapports</h3><p>Analyser et imprimer les données recensées.</p></div><button class="btn btn-primary no-print" onclick="(window.claude?alert('Pour imprimer ou enregistrer en PDF, utilisez Exporter → PDF de cette page.'):window.print())">⎙ Imprimer / PDF</button></div>
+   <div class="cards">
+    <div class="stat"><div class="label">Hommes</div><div class="num" id="reportMen">0</div></div>
+    <div class="stat"><div class="label">Femmes</div><div class="num" id="reportWomen">0</div></div>
+    <div class="stat"><div class="label">Familles</div><div class="num" id="reportFamilies">0</div></div>
+    <div class="stat"><div class="label">Professions renseignées</div><div class="num" id="reportJobs">0</div></div>
+   </div>
+   <div class="panel"><h4>Population par district</h4><div id="reportDistricts"></div></div>
+   <div class="panel"><h4>Répartition par profession</h4><div class="table-wrap"><table><thead><tr><th>Profession</th><th>Effectif</th><th>Part de la population</th></tr></thead><tbody id="reportProfessions"></tbody></table></div></div>
+   <div class="panel"><h4>Répartition par situation matrimoniale</h4><div id="maritalStats" class="muted"></div></div>
+  </section>
+
+  <section class="page" id="page-sauvegarde">
+   <div class="page-head"><div><h3>Sauvegarde et restauration</h3><p>Protéger les données partagées contre la perte ou la suppression accidentelle.</p></div></div>
+   <div class="notice">Conservez la sauvegarde en dehors de l'application : clé USB, ordinateur ou autre support sûr.</div>
+   <div class="grid-2">
+    <div class="panel"><h4>Créer une sauvegarde</h4><p class="muted">Exporter les districts, villages, familles, habitants, professions et historique dans un fichier JSON.</p><button class="btn btn-primary" onclick="backupData()">⇩ Télécharger la sauvegarde JSON</button></div>
+    <div class="panel admin-only"><h4>Restaurer une sauvegarde</h4><p class="muted">Importer un fichier JSON créé avec cette application. La restauration remplace les données de TOUS les utilisateurs (réservé à l'administrateur).</p><input type="file" id="restoreFile" accept=".json,application/json"><button class="btn btn-danger" style="margin-top:10px" onclick="restoreData()">Restaurer les données</button></div>
+   </div>
+   <div class="panel"><h4>État de la base partagée</h4><div id="dbInfo" class="muted">Chargement…</div><button class="btn btn-light no-print" style="margin-top:12px" onclick="refreshAll()">↻ Actualiser</button></div>
+   <div class="panel admin-only"><h4>Réinitialiser les données</h4><p class="muted">Supprimer les habitants, familles et villages ajoutés, pour tous les utilisateurs. Les huit districts et les professions par défaut seront conservés.</p><button class="btn btn-danger" onclick="resetData()">Réinitialiser les données de recensement</button></div>
+  </section>
+ </div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="personModal"><div class="modal"><div class="modal-head"><h3 id="personModalTitle">Nouvel habitant</h3><button class="x" onclick="closeModal('personModal')">×</button></div><div id="personAlert"></div>
+<form id="personForm"><input type="hidden" id="personId">
+<div class="form-grid">
+ <div class="field"><label>Nom *</label><input id="pNom" required maxlength="80"></div>
+ <div class="field"><label>Prénom(s) *</label><input id="pPrenom" required maxlength="120"></div>
+ <div class="field"><label>Sexe *</label><select id="pSexe" required><option value="">Choisir</option><option>Masculin</option><option>Féminin</option></select></div>
+ <div class="field"><label>Date de naissance</label><input id="pNaissance" type="date"></div>
+ <div class="field"><label>Lieu de naissance</label><input id="pLieu"></div>
+ <div class="field"><label>Téléphone</label><input id="pTelephone" type="tel"></div>
+ <div class="field"><label>Pièce d'identité (facultatif)</label><input id="pPiece"></div>
+ <div class="field"><label>Profession</label><select id="pProfession"></select></div>
+ <div class="field"><label>Situation matrimoniale</label><select id="pMarital"><option value="">Non renseignée</option><option>Célibataire</option><option>Marié(e)</option><option>Veuf(ve)</option><option>Divorcé(e)</option></select></div>
+ <div class="field"><label>Statut du recensement</label><select id="pStatut"><option>Validé</option><option>En attente</option><option>À vérifier</option></select></div>
+ <div class="field"><label>District *</label><select id="pDistrict" required onchange="fillVillageSelect('pVillage',this.value)"></select></div>
+ <div class="field"><label>Village *</label><select id="pVillage" required></select></div>
+ <div class="field full"><label>Famille *</label><select id="pFamille" required></select></div>
+ <div class="field full" id="newFamBlock" style="display:none"><label>Nom de la nouvelle famille *</label><input id="pNewFamNom" placeholder="Ex. : Camara"><span class="muted">Cette personne sera enregistrée comme chef de la nouvelle famille.</span></div>
+ <div class="field full"><label>Lien avec le chef de famille</label><select id="pLien"><option>Chef de famille</option><option>Conjoint(e)</option><option>Enfant</option><option>Père / Mère</option><option>Frère / Sœur</option><option>Autre parent</option><option>Autre membre du foyer</option></select></div>
+</div>
+<div class="footer-actions"><button type="button" class="btn btn-light" onclick="closeModal('personModal')">Annuler</button><button class="btn btn-primary" type="submit">Enregistrer l'habitant</button></div></form></div></div>
+
+<div class="modal-backdrop" id="familyModal"><div class="modal"><div class="modal-head"><h3 id="familyModalTitle">Nouvelle famille</h3><button class="x" onclick="closeModal('familyModal')">×</button></div>
+<form id="familyForm"><input type="hidden" id="familyId"><div class="form-grid">
+ <div class="field"><label>Nom de famille *</label><input id="fNom" required></div>
+ <div class="field"><label>District *</label><select id="fDistrict" required onchange="fillVillageSelect('fVillage',this.value)"></select></div>
+ <div class="field"><label>Village *</label><select id="fVillage" required></select></div>
+ <div class="field"><label>Code / numéro (facultatif)</label><input id="fCode" placeholder="Généré automatiquement si vide"></div>
+ <div class="field full"><label>Chef de famille *</label><select id="fChef" required></select></div>
+ <div class="field full"><label>Notes</label><textarea id="fNotes" rows="2"></textarea></div>
+</div><div class="footer-actions"><button type="button" class="btn btn-light" onclick="closeModal('familyModal')">Annuler</button><button class="btn btn-primary">Enregistrer la famille</button></div></form></div></div>
+
+<div class="modal-backdrop" id="villageModal"><div class="modal"><div class="modal-head"><h3 id="villageModalTitle">Ajouter un village</h3><button class="x" onclick="closeModal('villageModal')">×</button></div><form id="villageForm"><input type="hidden" id="villageId"><div class="field"><label>Nom du village *</label><input id="vName" required></div><div class="field"><label>District *</label><select id="vDistrict" required></select></div><div class="footer-actions"><button type="button" class="btn btn-light" onclick="closeModal('villageModal')">Annuler</button><button class="btn btn-primary">Enregistrer</button></div></form></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+// ====== CONFIGURATION FIREBASE : remplacez les deux valeurs COLLEZ_ICI (voir README.md) ======
+const firebaseConfig={
+ apiKey:"AIzaSyBXbCm0nIGEGAUxmZZrY6_FIJiovuHaEv4",
+ authDomain:"recesement-fakonon.firebaseapp.com",
+ projectId:"recesement-fakonon",
+ appId:"1:517723111299:web:4e1a7993c871b50b1b00b6"
+};
+const DISTRICTS=["Fankonon","Koledou","Farabana","Korakoro","Famoria","Sanankorani","Folony","Djinadoukoro"];
+const DEFAULT_JOBS=["Agriculteur","Éleveur","Commerçant","Enseignant","Élève / Étudiant","Chauffeur","Conducteur d'engins lourds","Mécanicien","Maçon","Menuisier","Fonctionnaire","Artisan","Sans emploi","Autre"];
+const $=id=>document.getElementById(id);
+const stores=["districts","villages","families","people","professions","history"];
+function ask(msg){return new Promise(res=>{const b=document.createElement("div");b.style.cssText="position:fixed;inset:0;background:rgba(16,43,78,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px";const c=document.createElement("div");c.style.cssText="background:#fff;color:#17283b;border-radius:14px;padding:20px;max-width:420px;width:100%";const p=document.createElement("p");p.style.cssText="white-space:pre-wrap;margin:0 0 16px";p.textContent=msg;const r=document.createElement("div");r.style.cssText="display:flex;gap:8px;justify-content:flex-end";const done=v=>{b.remove();res(v)};const no=document.createElement("button");no.className="btn btn-light";no.textContent="Annuler";no.onclick=()=>done(false);const ok=document.createElement("button");ok.className="btn btn-primary";ok.textContent="OK";ok.onclick=()=>done(true);r.append(no,ok);c.append(p,r);b.append(c);document.body.append(b)})}
+window.alert=m=>{const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#102b4e;color:#fff;padding:12px 18px;border-radius:10px;z-index:10000;max-width:90%";document.body.append(t);setTimeout(()=>t.remove(),3500)};
+function uid(prefix){return prefix+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,7).toUpperCase()}
+let fdb=null,auth=null,currentRole="",ready=false,refreshTimer=null,unsubs=[],seeded={},lastErr=0,pendingRefresh=false;
+const cache={};for(const s of stores)cache[s]=new Map();
+const canWrite=()=>currentRole==="admin"||currentRole==="saisie";
+function clean(o){return JSON.parse(JSON.stringify(o))}
+function writeErr(e,store){console.error(e);if(store==="history")return;if(Date.now()-lastErr<3000)return;lastErr=Date.now();alert(e&&e.code==="permission-denied"?"Action non autorisée avec votre rôle.":"Erreur d'enregistrement : "+((e&&e.message)||e))}
+function all(store){return Promise.resolve([...cache[store].values()])}
+function get(store,id){return Promise.resolve(cache[store].get(id))}
+function put(store,obj){cache[store].set(obj.id,obj);fdb.collection(store).doc(obj.id).set(clean(obj)).catch(e=>writeErr(e,store));return Promise.resolve(obj)}
+function del(store,id){cache[store].delete(id);fdb.collection(store).doc(id).delete().catch(e=>writeErr(e,store));return Promise.resolve()}
+async function clearStore(store){const ids=[...cache[store].keys()];cache[store].clear();for(let i=0;i<ids.length;i+=400){const b=fdb.batch();ids.slice(i,i+400).forEach(id=>b.delete(fdb.collection(store).doc(id)));await b.commit()}}
+function slug(t){return t.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toUpperCase()}
+function seedStore(s){if(!canWrite()||seeded[s])return;seeded[s]=true;const now=new Date().toISOString();if(s==="districts")for(const name of DISTRICTS)put("districts",{id:"DST-"+slug(name),name,createdAt:now});if(s==="professions")for(const name of DEFAULT_JOBS)put("professions",{id:"JOB-"+slug(name),name})}
+function modalOpen(){return !!document.querySelector(".modal-backdrop.show")}
+function scheduleRefresh(){if(!ready)return;clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(modalOpen()){pendingRefresh=true;return}refreshAll().catch(console.error)},200)}
+function flushPending(){if(pendingRefresh){pendingRefresh=false;scheduleRefresh()}}
+function startSync(){return new Promise(resolve=>{let pending=stores.length;const first={};stores.forEach(s=>{first[s]=true;unsubs.push(fdb.collection(s).onSnapshot(snap=>{snap.docChanges().forEach(ch=>{if(ch.type==="removed")cache[s].delete(ch.doc.id);else cache[s].set(ch.doc.id,ch.doc.data())});if(!snap.metadata.fromCache&&snap.empty&&(s==="districts"||s==="professions"))seedStore(s);if(first[s]){first[s]=false;if(--pending===0)resolve()}else scheduleRefresh()},err=>{console.error(err);if(first[s]){first[s]=false;if(--pending===0)resolve()}alert(err.code==="permission-denied"?"Accès refusé : votre compte n'est pas autorisé.":"Erreur de synchronisation : "+err.message)}))})})}
+function stopSync(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];ready=false;seeded={};currentRole="";for(const s of stores)cache[s].clear()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function age(date){if(!date)return "—";const d=new Date(date+"T00:00:00");if(Number.isNaN(d.getTime()))return "—";const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>=0?a+" ans":"—"}
+function byId(arr,id){return arr.find(x=>x.id===id)}
+async function log(action,details){await put("history",{id:uid("LOG"),action,details,at:new Date().toISOString()})}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("page-"+name).classList.add("active");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));const titles={dashboard:"Tableau de bord",habitants:"Habitants",familles:"Familles",districts:"Districts & villages",professions:"Professions",rapports:"Statistiques & rapports",sauvegarde:"Sauvegarde"};$("pageTitle").textContent=titles[name];$("sidebar").classList.remove("open");refreshAll()}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)});
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+function showModal(id){$(id).classList.add("show")}function closeModal(id){$(id).classList.remove("show");flushPending()}
+function setOptions(el,items,placeholder,selected=""){el.innerHTML=`<option value="">${esc(placeholder)}</option>`+items.map(x=>`<option value="${esc(x.id)}" ${x.id===selected?"selected":""}>${esc(x.name||x.label)}</option>`).join("")}
+async function fillVillageSelect(id,districtId,selected=""){const vs=await all("villages");setOptions($(id),vs.filter(v=>!districtId||v.districtId===districtId).sort((a,b)=>a.name.localeCompare(b.name,"fr")),"Choisir un village",selected)}
+async function refreshSelects(){const ds=(await all("districts")).sort((a,b)=>a.name.localeCompare(b.name,"fr"));const jobs=await all("professions");const fs=await all("families");
+ for(const id of ["pDistrict","fDistrict","vDistrict"])setOptions($(id),ds,"Choisir un district");
+ for(const id of ["filterDistrict","familyDistrict","villageDistrictFilter"]){const el=$(id),val=el.value;el.innerHTML='<option value="">Tous les districts</option>'+ds.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");el.value=val}
+ $("pProfession").innerHTML='<option value="">Non renseignée</option>'+jobs.sort((a,b)=>a.name.localeCompare(b.name,"fr")).map(j=>`<option>${esc(j.name)}</option>`).join("");
+ {const _fp=$("filterProfession").value;$("filterProfession").innerHTML='<option value="">Toutes les professions</option>'+jobs.map(j=>`<option>${esc(j.name)}</option>`).join("");$("filterProfession").value=_fp}
+ {const _ff=$("filterFamily").value;$("filterFamily").innerHTML='<option value="">Toutes les familles</option>'+fs.map(f=>`<option value="${f.id}">${esc(f.code)} — ${esc(f.name)}</option>`).join("");$("filterFamily").value=_ff}
+ $("pFamille").innerHTML='<option value="">Choisir une famille</option><option value="__new__">＋ Créer une nouvelle famille</option>'+fs.map(f=>`<option value="${f.id}">${esc(f.code)} — ${esc(f.name)}</option>`).join("");
+ $("fChef").innerHTML='<option value="">Choisir le chef (habitant déjà enregistré)</option>'+(await all("people")).map(p=>`<option value="${p.id}">${esc(p.nom)} ${esc(p.prenom)} — ${esc(p.code)}</option>`).join("");
+ await updateVillageFilter();
+ const fD=$("familyDistrict").value,vf=$("familyVillage").value;const vs=await all("villages");$("familyVillage").innerHTML='<option value="">Tous les villages</option>'+vs.filter(v=>!fD||v.districtId===fD).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");$("familyVillage").value=vf;
+}
+async function updateVillageFilter(){const ds=$("filterDistrict").value,vs=await all("villages"),old=$("filterVillage").value;$("filterVillage").innerHTML='<option value="">Tous les villages</option>'+vs.filter(v=>!ds||v.districtId===ds).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");if([...$("filterVillage").options].some(o=>o.value===old))$("filterVillage").value=old}
+async function refreshAll(){await refreshSelects();await renderDashboard();await renderPeople();await renderFamilies();await renderVillages();await renderDistricts();await renderProfessions();await renderReports();await renderDBInfo()}
+async function renderDashboard(){const [people,fams,vils,ds]=await Promise.all([all("people"),all("families"),all("villages"),all("districts")]);$("statPeople").textContent=people.length;$("statFamilies").textContent=fams.length;$("statVillages").textContent=vils.length;$("statPending").textContent=people.filter(p=>p.status!=="Validé").length;
+ const men=people.filter(p=>p.sexe==="Masculin").length,women=people.filter(p=>p.sexe==="Féminin").length,total=people.length||1;
+ $("genderStats").innerHTML=people.length?`<div class="bar-row"><span>Hommes</span><div class="bar"><i style="width:${men/total*100}%"></i></div><b>${men}</b></div><div class="bar-row"><span>Femmes</span><div class="bar"><i style="width:${women/total*100}%"></i></div><b>${women}</b></div>`:'Aucune donnée pour le moment.';
+ $("districtStats").innerHTML=ds.map(d=>{const n=people.filter(p=>p.districtId===d.id).length;return `<div class="bar-row"><span>${esc(d.name)}</span><div class="bar"><i style="width:${n/(people.length||1)*100}%"></i></div><b>${n}</b></div>`}).join("");
+ $("districtOverview").innerHTML=ds.map(d=>`<div class="district-card"><b>${esc(d.name)}</b><span>${people.filter(p=>p.districtId===d.id).length} habitants · ${vils.filter(v=>v.districtId===d.id).length} villages</span></div>`).join("")}
+async function renderPeople(){if(!$("peopleBody"))return;const [ps,ds,vs,fs]=await Promise.all([all("people"),all("districts"),all("villages"),all("families")]);const q=$("peopleSearch").value.toLowerCase(),fd=$("filterDistrict").value,fv=$("filterVillage").value,ff=$("filterFamily").value,fp=$("filterProfession").value,fx=$("filterSex").value,st=$("filterStatus").value;
+ const list=ps.filter(p=>{const hay=[p.code,p.nom,p.prenom,p.telephone,p.piece].join(" ").toLowerCase();return(!q||hay.includes(q))&&(!fd||p.districtId===fd)&&(!fv||p.villageId===fv)&&(!ff||p.familyId===ff)&&(!fp||p.profession===fp)&&(!fx||p.sexe===fx)&&(!st||p.status===st)}).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+ $("peopleCount").textContent=list.length+" habitant(s) affiché(s) sur "+ps.length;$("peopleBody").innerHTML=list.length?list.map(p=>{const d=byId(ds,p.districtId),v=byId(vs,p.villageId),f=byId(fs,p.familyId);return `<tr><td><b>${esc(p.code)}</b></td><td><b>${esc(p.nom)} ${esc(p.prenom)}</b><br><span class="muted">${esc(p.telephone||"Sans téléphone")}</span></td><td>${esc(p.sexe)}<br><span class="muted">${age(p.birth)}</span></td><td>${esc(d?.name||"—")}<br><span class="muted">${esc(v?.name||"—")}</span></td><td>${esc(f?.code||"—")}<br><span class="muted">${esc(f?.name||"")}</span></td><td>${esc(p.profession||"—")}</td><td><span class="pill ${p.status==="Validé"?"green":p.status==="À vérifier"?"orange":""}">${esc(p.status||"En attente")}</span></td><td class="no-print"><div class="actions"><button class="btn btn-light btn-sm" onclick="editPerson('${p.id}')">Modifier</button><button class="btn btn-danger btn-sm" onclick="deletePerson('${p.id}')">Supprimer</button></div></td></tr>`}).join(""):'<tr><td colspan="8" class="empty">Aucun habitant correspondant. Ajoutez un habitant ou modifiez les filtres.</td></tr>'}
+function clearFilters(){["peopleSearch","filterDistrict","filterVillage","filterFamily","filterProfession","filterSex","filterStatus"].forEach(id=>$(id).value="");updateVillageFilter().then(renderPeople)}
+async function openPerson(id=null){await refreshSelects();$("personForm").reset();$("personId").value="";$("personAlert").innerHTML="";$("newFamBlock").style.display="none";$("pNewFamNom").value="";$("personModalTitle").textContent=id?"Modifier un habitant":"Nouvel habitant";if(id){const p=await get("people",id);if(!p)return;$("personId").value=id;$("pNom").value=p.nom;$("pPrenom").value=p.prenom;$("pSexe").value=p.sexe;$("pNaissance").value=p.birth||"";$("pLieu").value=p.birthPlace||"";$("pTelephone").value=p.telephone||"";$("pPiece").value=p.piece||"";$("pProfession").value=p.profession||"";$("pMarital").value=p.marital||"";$("pStatut").value=p.status||"En attente";$("pDistrict").value=p.districtId;await fillVillageSelect("pVillage",p.districtId,p.villageId);$("pFamille").value=p.familyId;$("pLien").value=p.link||"Autre membre du foyer"}else{await fillVillageSelect("pVillage","");$("pFamille").value=""}showModal("personModal")}
+window.openPerson=openPerson;window.editPerson=id=>openPerson(id);
+$("pDistrict").addEventListener("change",async()=>{await fillVillageSelect("pVillage",$("pDistrict").value);await refreshFamilyChoices()});
+async function refreshFamilyChoices(){const cur=$("pFamille").value;const fs=await all("families");const d=$("pDistrict").value,v=$("pVillage").value;$("pFamille").innerHTML='<option value="">Choisir une famille</option><option value="__new__">＋ Créer une nouvelle famille</option>'+fs.filter(f=>(!d||f.districtId===d)&&(!v||f.villageId===v)).map(f=>`<option value="${f.id}">${esc(f.code)} — ${esc(f.name)}</option>`).join("");if(cur==="__new__")$("pFamille").value="__new__";toggleNewFam()}
+$("pVillage").addEventListener("change",refreshFamilyChoices);
+function toggleNewFam(){const n=$("pFamille").value==="__new__";$("newFamBlock").style.display=n?"":"none";if(n){if(!$("pNewFamNom").value)$("pNewFamNom").value=$("pNom").value.trim();$("pLien").value="Chef de famille"}}
+$("pFamille").addEventListener("change",toggleNewFam);
+$("personForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("personId").value;const p={id:id||uid("HAB"),code:id?(await get("people",id)).code:uid("RF"),nom:$("pNom").value.trim(),prenom:$("pPrenom").value.trim(),sexe:$("pSexe").value,birth:$("pNaissance").value,birthPlace:$("pLieu").value.trim(),telephone:$("pTelephone").value.trim(),piece:$("pPiece").value.trim(),profession:$("pProfession").value,marital:$("pMarital").value,status:$("pStatut").value,districtId:$("pDistrict").value,villageId:$("pVillage").value,familyId:$("pFamille").value,link:$("pLien").value,updatedAt:new Date().toISOString()};
+ const allP=await all("people");const matches=allP.filter(x=>x.id!==id&&((p.piece&&x.piece&&p.piece.toLowerCase()===x.piece.toLowerCase())||(x.nom.toLowerCase()===p.nom.toLowerCase()&&x.prenom.toLowerCase()===p.prenom.toLowerCase()&&x.birth===p.birth&&x.sexe===p.sexe)));
+ if(matches.length){const m=matches[0];const proceed=await ask(`Attention : une fiche similaire existe (${m.nom} ${m.prenom}, ${m.code}).\n\nOK : confirmer qu'il s'agit d'une personne différente (homonyme).\nAnnuler : vérifier la fiche existante.`);if(!proceed)return}
+ if(!p.districtId||!p.villageId||!p.familyId){alert("Veuillez sélectionner le district, le village et la famille.");return}
+ if(p.familyId==="__new__"){const fn=$("pNewFamNom").value.trim();if(!fn){alert("Saisissez le nom de la nouvelle famille.");return}const nf={id:uid("FAM"),code:uid("FAM").slice(0,12),name:fn,districtId:p.districtId,villageId:p.villageId,headId:p.id,notes:"",createdAt:new Date().toISOString()};p.familyId=nf.id;p.link="Chef de famille";await put("families",nf);await log("Création famille",nf.code+" — "+nf.name)}
+ await put("people",p);await log(id?"Modification habitant":"Création habitant",p.code+" — "+p.nom+" "+p.prenom);closeModal("personModal");await refreshAll();alert("Fiche habitant enregistrée.")});
+async function deletePerson(id){const p=await get("people",id);if(!p)return;if(!await ask(`Supprimer la fiche de ${p.nom} ${p.prenom} ?`))return;await del("people",id);await log("Suppression habitant",p.code);await refreshAll()}
+async function openFamily(id=null){await refreshSelects();$("familyForm").reset();$("familyId").value="";$("familyModalTitle").textContent=id?"Modifier une famille":"Nouvelle famille";if(id){const f=await get("families",id);$("familyId").value=id;$("fNom").value=f.name;$("fDistrict").value=f.districtId;await fillVillageSelect("fVillage",f.districtId,f.villageId);$("fCode").value=f.code;$("fChef").value=f.headId||"";$("fNotes").value=f.notes||""}else await fillVillageSelect("fVillage","");showModal("familyModal")}
+window.openFamily=openFamily;
+$("fDistrict").addEventListener("change",()=>fillVillageSelect("fVillage",$("fDistrict").value));
+$("familyForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("familyId").value,old=id?await get("families",id):null;const f={id:id||uid("FAM"),code:$("fCode").value.trim()||(old?.code||uid("FAM").slice(0,12)),name:$("fNom").value.trim(),districtId:$("fDistrict").value,villageId:$("fVillage").value,headId:$("fChef").value,notes:$("fNotes").value.trim(),createdAt:old?.createdAt||new Date().toISOString()};if(!f.districtId||!f.villageId||!f.headId){alert("Sélectionnez le district, le village et le chef de famille. Le chef doit d'abord être enregistré comme habitant.");return}await put("families",f);const head=await get("people",f.headId);if(head){head.familyId=f.id;head.link="Chef de famille";head.districtId=f.districtId;head.villageId=f.villageId;await put("people",head)}await log(id?"Modification famille":"Création famille",f.code+" — "+f.name);closeModal("familyModal");await refreshAll();alert("Famille enregistrée.")});
+async function renderFamilies(){const [fs,ds,vs,ps]=await Promise.all([all("families"),all("districts"),all("villages"),all("people")]);const q=$("familySearch").value.toLowerCase(),d=$("familyDistrict").value,v=$("familyVillage").value;const list=fs.filter(f=>(!q||[f.name,f.code].join(" ").toLowerCase().includes(q))&&(!d||f.districtId===d)&&(!v||f.villageId===v));$("familyBody").innerHTML=list.length?list.map(f=>{const h=byId(ps,f.headId),di=byId(ds,f.districtId),vi=byId(vs,f.villageId),n=ps.filter(p=>p.familyId===f.id).length;return `<tr><td><b>${esc(f.code)}</b></td><td>${esc(f.name)}</td><td>${h?esc(h.nom+" "+h.prenom):'<span class="muted">Non défini</span>'}</td><td>${esc(di?.name||"—")}</td><td>${esc(vi?.name||"—")}</td><td>${n}</td><td class="no-print"><div class="actions"><button class="btn btn-light btn-sm" onclick="editFamily('${f.id}')">Modifier</button><button class="btn btn-danger btn-sm" onclick="deleteFamily('${f.id}')">Supprimer</button></div></td></tr>`}).join(""):'<tr><td colspan="7" class="empty">Aucune famille enregistrée.</td></tr>'}
+window.editFamily=id=>openFamily(id);
+async function deleteFamily(id){const f=await get("families",id),n=(await all("people")).filter(p=>p.familyId===id).length;if(!await ask(`Supprimer la famille ${f.name} ? ${n} habitant(s) seront détachés de cette famille, mais leurs fiches seront conservées.`))return;for(const p of await all("people"))if(p.familyId===id){p.familyId="";p.link="";await put("people",p)}await del("families",id);await log("Suppression famille",f.code);await refreshAll()}
+async function openVillage(id=null){$("villageForm").reset();$("villageId").value="";const ds=await all("districts");setOptions($("vDistrict"),ds,"Choisir un district");$("villageModalTitle").textContent=id?"Modifier un village":"Ajouter un village";if(id){const v=await get("villages",id);$("villageId").value=id;$("vName").value=v.name;$("vDistrict").value=v.districtId}showModal("villageModal")}
+window.openVillage=openVillage;
+$("villageForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("villageId").value,name=$("vName").value.trim(),districtId=$("vDistrict").value;const dupe=(await all("villages")).find(v=>v.id!==id&&v.districtId===districtId&&v.name.toLowerCase()===name.toLowerCase());if(dupe){alert("Ce village existe déjà dans ce district.");return}await put("villages",{id:id||uid("VIL"),name,districtId});await log(id?"Modification village":"Ajout village",name);closeModal("villageModal");await refreshAll()});
+async function renderDistricts(){const ds=await all("districts"),vs=await all("villages"),ps=await all("people");$("districtList").innerHTML=ds.map(d=>`<div class="district-card"><b>${esc(d.name)}</b><span>${vs.filter(v=>v.districtId===d.id).length} villages · ${ps.filter(p=>p.districtId===d.id).length} habitants</span></div>`).join("")}
+async function renderVillages(){const [vs,ds,fs,ps]=await Promise.all([all("villages"),all("districts"),all("families"),all("people")]);const q=$("villageSearch").value.toLowerCase(),d=$("villageDistrictFilter").value;const list=vs.filter(v=>(!q||v.name.toLowerCase().includes(q))&&(!d||v.districtId===d)).sort((a,b)=>a.name.localeCompare(b.name,"fr"));$("villageBody").innerHTML=list.length?list.map(v=>`<tr><td><b>${esc(v.name)}</b></td><td>${esc(byId(ds,v.districtId)?.name||"—")}</td><td>${fs.filter(f=>f.villageId===v.id).length}</td><td>${ps.filter(p=>p.villageId===v.id).length}</td><td class="no-print"><div class="actions"><button class="btn btn-light btn-sm" onclick="openVillage('${v.id}')">Modifier</button><button class="btn btn-danger btn-sm" onclick="deleteVillage('${v.id}')">Supprimer</button></div></td></tr>`).join(""):'<tr><td colspan="5" class="empty">Aucun village enregistré. Ajoutez les villages de chaque district.</td></tr>'}
+async function deleteVillage(id){const v=await get("villages",id),used=(await all("people")).some(p=>p.villageId===id)||(await all("families")).some(f=>f.villageId===id);if(used){alert("Impossible de supprimer ce village : des familles ou habitants y sont encore rattachés.");return}if(await ask("Supprimer le village "+v.name+" ?")){await del("villages",id);await log("Suppression village",v.name);await refreshAll()}}
+async function addProfession(){const name=prompt("Nom de la nouvelle profession :");if(!name||!name.trim())return;const n=name.trim();if((await all("professions")).some(j=>j.name.toLowerCase()===n.toLowerCase())){alert("Cette profession existe déjà.");return}await put("professions",{id:uid("JOB"),name:n});await log("Ajout profession",n);await refreshAll()}
+async function renderProfessions(){const jobs=await all("professions"),ps=await all("people"),q=$("professionSearch").value.toLowerCase();const list=jobs.filter(j=>j.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"fr"));$("professionBody").innerHTML=list.map(j=>`<tr><td><b>${esc(j.name)}</b></td><td>${ps.filter(p=>p.profession===j.name).length}</td><td class="no-print"><button class="btn btn-light btn-sm" onclick="renameProfession('${j.id}')">Renommer</button> <button class="btn btn-danger btn-sm" onclick="removeProfession('${j.id}')">Supprimer</button></td></tr>`).join("")||'<tr><td colspan="3" class="empty">Aucune profession.</td></tr>'}
+async function renameProfession(id){const j=await get("professions",id),name=prompt("Nouveau nom :",j.name);if(!name||!name.trim())return;for(const p of await all("people"))if(p.profession===j.name){p.profession=name.trim();await put("people",p)}j.name=name.trim();await put("professions",j);await refreshAll()}
+async function removeProfession(id){const j=await get("professions",id);if(!await ask("Supprimer la profession « "+j.name+" » du répertoire ? Les fiches existantes ne seront pas supprimées."))return;await del("professions",id);await refreshAll()}
+async function renderReports(){const [ps,fs,ds,vs,jobs]=await Promise.all([all("people"),all("families"),all("districts"),all("villages"),all("professions")]);const men=ps.filter(p=>p.sexe==="Masculin").length,women=ps.filter(p=>p.sexe==="Féminin").length;$("reportMen").textContent=men;$("reportWomen").textContent=women;$("reportFamilies").textContent=fs.length;$("reportJobs").textContent=new Set(ps.map(p=>p.profession).filter(Boolean)).size;
+ $("reportDistricts").innerHTML=ds.map(d=>{const n=ps.filter(p=>p.districtId===d.id).length;return `<div class="bar-row"><span>${esc(d.name)}</span><div class="bar"><i style="width:${n/(ps.length||1)*100}%"></i></div><b>${n}</b></div>`}).join("");
+ const counts=jobs.map(j=>({name:j.name,n:ps.filter(p=>p.profession===j.name).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);$("reportProfessions").innerHTML=counts.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.n}</td><td>${(x.n/(ps.length||1)*100).toFixed(1)} %</td></tr>`).join("")||'<tr><td colspan="3" class="empty">Aucune profession renseignée.</td></tr>';
+ const mar=["Célibataire","Marié(e)","Veuf(ve)","Divorcé(e)"];$("maritalStats").innerHTML=mar.map(m=>`<span class="pill" style="margin:3px">${m} : ${ps.filter(p=>p.marital===m).length}</span>`).join("")}
+async function renderDBInfo(){const counts={};for(const s of stores)counts[s]=(await all(s)).length;$("dbInfo").innerHTML=`<b>Base :</b> Firebase Firestore (${esc(firebaseConfig.projectId)})<br><b>État :</b> ${navigator.onLine?"en ligne":"hors ligne (modifications synchronisées au retour de la connexion)"}<br><b>Dernière consultation :</b> ${new Date().toLocaleString("fr-FR")}<br><br>`+Object.entries(counts).map(([k,v])=>`${k} : <b>${v}</b>`).join(" · ")}
+async function download(name,content,type){if(window.claude){try{const d=await window.claude.use("downloads");if(d)await d.save({filename:name,data:new Blob([content],{type})});else alert("Téléchargement indisponible ici.")}catch(e){}return}const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function backupData(){const data={app:"Recensement Fankonon",version:1,exportedAt:new Date().toISOString(),data:{}};for(const s of stores)data.data[s]=await all(s);download("recensement-fankonon-sauvegarde-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(data,null,2),"application/json");await log("Sauvegarde créée","Export JSON")}
+async function restoreData(){const file=$("restoreFile").files[0];if(!file){alert("Choisissez un fichier JSON.");return}try{const data=JSON.parse(await file.text());if(data.app!=="Recensement Fankonon"||!data.data)throw Error("Fichier non reconnu");if(!await ask("La restauration va REMPLACER les données partagées de TOUS les utilisateurs par celles du fichier. Continuer ?"))return;for(const s of stores){await clearStore(s);for(const row of (data.data[s]||[]))await put(s,row)}for(const k of ["districts","professions"]){seeded[k]=false;if(!cache[k].size)seedStore(k)}await refreshAll();alert("Sauvegarde restaurée avec succès.")}catch(e){alert("Impossible de restaurer ce fichier : "+e.message)}}
+async function resetData(){if(!await ask("ATTENTION : supprimer, pour TOUS les utilisateurs, les habitants, familles, villages et historiques ?"))return;if(!await ask("Confirmez-vous définitivement cette suppression ?"))return;for(const s of ["villages","families","people","history"])await clearStore(s);await refreshAll();alert("Données de recensement réinitialisées. Les districts et professions sont conservés.")}
+async function exportPeopleCSV(){const [ps,ds,vs,fs]=await Promise.all([all("people"),all("districts"),all("villages"),all("families")]);const q=$("peopleSearch").value.toLowerCase(),fd=$("filterDistrict").value,fv=$("filterVillage").value,ff=$("filterFamily").value,fp=$("filterProfession").value,fx=$("filterSex").value,st=$("filterStatus").value;const list=ps.filter(p=>(!q||[p.code,p.nom,p.prenom,p.telephone,p.piece].join(" ").toLowerCase().includes(q))&&(!fd||p.districtId===fd)&&(!fv||p.villageId===fv)&&(!ff||p.familyId===ff)&&(!fp||p.profession===fp)&&(!fx||p.sexe===fx)&&(!st||p.status===st));const rows=[["Identifiant","Nom","Prenom","Sexe","Date naissance","Age","Telephone","Lieu naissance","Piece identité","Profession","Situation matrimoniale","District","Village","Famille","Lien familial","Statut"],...list.map(p=>[p.code,p.nom,p.prenom,p.sexe,p.birth,age(p.birth),p.telephone,p.birthPlace,p.piece,p.profession,p.marital,byId(ds,p.districtId)?.name,byId(vs,p.villageId)?.name,byId(fs,p.familyId)?.code,p.link,p.status])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");download("habitants-fankonon.csv",csv,"text/csv;charset=utf-8")}
+function fatal(msg){let b=$("fatalBanner");if(!b){b=document.createElement("div");b.id="fatalBanner";b.style.cssText="position:fixed;top:0;left:0;right:0;background:#b42318;color:#fff;padding:12px 16px;z-index:10001;text-align:center;font-weight:600";document.body.prepend(b)}b.textContent=msg}
+let started=false;
+async function startApp(){if(started)return;started=true;currentRole="admin";document.body.classList.add("role-admin");await startSync();ready=true;await refreshAll()}
+function updateNet(){const p=$("netPill");if(!p)return;const on=navigator.onLine;p.textContent=on?"● En ligne":"● Hors ligne";p.className="pill "+(on?"green":"orange")}
+function init(){
+ window.addEventListener("online",updateNet);window.addEventListener("offline",updateNet);updateNet();
+ if(!window.firebase){fatal("Impossible de charger Firebase. Vérifiez la connexion Internet.");return}
+ firebase.initializeApp(firebaseConfig);auth=firebase.auth();fdb=firebase.firestore();
+ fdb.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("Mode hors ligne indisponible :",e.code));
+ auth.onAuthStateChanged(u=>{if(u)startApp().catch(e=>{console.error(e);fatal("Erreur de démarrage : "+e.message)})});
+ auth.signInAnonymously().catch(e=>{console.error(e);fatal(e.code==="auth/operation-not-allowed"||e.code==="auth/admin-restricted-operation"?"Activez la connexion « Anonyme » dans Firebase (Authentication > Méthode de connexion).":e.code==="auth/network-request-failed"?"Pas de connexion Internet pour le premier démarrage.":e.code==="auth/unauthorized-domain"?"Domaine non autorisé : ajoutez ce site dans Authentication > Paramètres > Domaines autorisés.":"Connexion impossible : "+e.message)});
+}
+init();
+</script>
+</body>
+</html>
